@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stickman AI Factory</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#090d18;
+color:white;
+font-family:Arial,sans-serif;
+padding:18px;
+}
+header{text-align:center;padding:25px 5px}
+h1{color:#a99cff;font-size:30px}
+header p{color:#abb1c5}
+.panel{
+background:#151c2d;
+padding:20px;
+border-radius:16px;
+margin:18px 0;
+}
+h2{color:#a99cff}
+label{display:block;margin:18px 0 8px}
+input,textarea,select{
+width:100%;
+padding:14px;
+background:#0c1220;
+color:white;
+border:1px solid #343c50;
+border-radius:10px;
+font-size:16px;
+}
+textarea{height:110px}
+button{
+width:100%;
+padding:15px;
+border:0;
+border-radius:10px;
+background:#725cf5;
+color:white;
+font-size:16px;
+margin-top:12px;
+}
+.secondary{background:#29334b}
+.scene{
+background:#202a40;
+padding:15px;
+border-radius:12px;
+margin:12px 0;
+}
+.scene h3{color:#a99cff}
+.small{color:#abb1c5;font-size:13px}
+#results{display:none}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎬 Stickman AI Factory</h1>
+<p>مصنعك الخاص لصناعة قصص ستيكمان</p>
+</header>
+
+<div class="panel">
+<h2>✨ إنشاء قصة جديدة</h2>
+
+<label>فكرة القصة</label>
+<textarea id="idea" placeholder="اكتب فكرة قصتك هنا..."></textarea>
+
+<label>اسم البطل</label>
+<input id="hero" placeholder="مثلاً: ياسين">
+
+<label>عدد المشاهد</label>
+<select id="count">
+<option value="5">5 مشاهد</option>
+<option value="10" selected>10 مشاهد</option>
+<option value="15">15 مشهداً</option>
+</select>
+
+<button onclick="generate()">🚀 إنشاء المشاهد</button>
+</div>
+
+<div class="panel" id="results">
+<h2>🎥 مشاهد قصتك</h2>
+<div id="scenes"></div>
+<button onclick="downloadStory()">📥 تحميل القصة</button>
+<button class="secondary" onclick="copyStory()">📋 نسخ القصة</button>
+</div>
+
+<script>
+let story=[];
+
+function generate(){
+const idea=document.getElementById("idea").value.trim();
+const hero=document.getElementById("hero").value.trim()||"ياسين";
+const count=Number(document.getElementById("count").value);
+
+if(!idea){
+alert("اكتب فكرة القصة أولاً!");
+return;
+}
+
+const events=[
+"يستيقظ البطل ويكتشف أن شيئاً غير عادي قد حدث.",
+"يظهر دليل غريب يغير مجرى الأحداث.",
+"يحاول البطل فهم ما يحدث ويكتشف سراً جديداً.",
+"تظهر عقبة غير متوقعة أمام البطل.",
+"يكتشف البطل أن الأمر أكبر مما كان يتخيل.",
+"يظهر شخص غامض ويكشف معلومة مهمة.",
+"يبدأ البطل في البحث عن الحقيقة.",
+"تحدث مفاجأة تقلب كل التوقعات.",
+"يقترب البطل من حل اللغز.",
+"تنتهي الأحداث بمفاجأة تترك الجمهور متشوقاً."
+];
+
+story=[];
+const container=document.getElementById("scenes");
+container.innerHTML="";
+
+for(let i=0;i<count;i++){
+let event=events[i%events.length];
+
+if(i===0){
+event=hero+" كان يعيش حياته بشكل عادي، وفجأة حدث شيء غريب! كل شيء بدأ من هنا...";
+}
+
+if(i===count-1){
+event=hero+" يكتشف حقيقة غير متوقعة، لكن هناك سراً جديداً ينتظره...";
+}
+
+let scene={
+title:"المشهد "+(i+1),
+description:event,
+narration:hero+"، "+event,
+prompt:"Stickman animation, "+idea+", scene "+(i+1)+", cinematic lighting, consistent character design."
+};
+
+story.push(scene);
+
+let card=document.createElement("div");
+card.className="scene";
+card.innerHTML=`
+<h3>🎬 ${scene.title}</h3>
+<p>${scene.description}</p>
+<p><b>🎙️ المعلق الصوتي:</b> ${scene.narration}</p>
+<p class="small"><b>وصف الصورة:</b> ${scene.prompt}</p>
+`;
+container.appendChild(card);
+}
+
+document.getElementById("results").style.display="block";
+document.getElementById("results").scrollIntoView({behavior:"smooth"});
+}
+
+function downloadStory(){
+if(!story.length)return;
+
+let content=story.map(s=>
+s.title+"\n"+s.description+
+"\nالمعلق الصوتي: "+s.narration+
+"\nوصف الصورة: "+s.prompt
+).join("\n\n--------------------\n\n");
+
+let blob=new Blob(["\uFEFF"+content],{
+type:"text/plain;charset=utf-8"
+});
+
+let url=URL.createObjectURL(blob);
+let a=document.createElement("a");
+a.href=url;
+a.download="Stickman-Story.txt";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+function copyStory(){
+let content=story.map(s=>
+s.title+"\n"+s.description+
+"\nالمعلق الصوتي: "+s.narration
+).join("\n\n");
+
+if(navigator.clipboard){
+navigator.clipboard.writeText(content)
+.then(()=>alert("تم نسخ القصة!"))
+.catch(()=>alert("تعذر النسخ، استعمل زر التحميل."));
+}
+}
+</script>
+</body>
+</html>
