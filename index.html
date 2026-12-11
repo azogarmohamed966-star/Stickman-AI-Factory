@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stickman AI Factory</title>
+<style>
+body{margin:0;background:#090d18;color:white;font-family:Arial;padding:18px}
+header{text-align:center;padding:20px}
+h1{color:#a99cff}
+.panel{background:#151c2d;padding:18px;border-radius:15px;margin:15px 0}
+label{display:block;margin:15px 0 8px}
+input,textarea,select{width:100%;padding:13px;box-sizing:border-box;background:#0c1220;color:white;border:1px solid #39445e;border-radius:9px}
+textarea{height:110px}
+button{width:100%;padding:15px;border:0;border-radius:10px;background:#725cf5;color:white;font-size:17px;margin-top:12px}
+.scene{background:#202a40;padding:15px;border-radius:12px;margin:12px 0}
+.scene h3{color:#a99cff}
+small{color:#aab1c5}
+</style>
+</head>
+<body>
+<header>
+<h1>🎬 Stickman AI Factory</h1>
+<p>مصنعك الخاص لصناعة قصص ستيكمان</p>
+</header>
+
+<div class="panel">
+<h2>✨ إنشاء قصة جديدة</h2>
+<label>فكرة القصة</label>
+<textarea id="idea" placeholder="اكتب فكرة قصتك هنا..."></textarea>
+<label>اسم البطل</label>
+<input id="hero" placeholder="مثلاً: ياسين">
+<label>عدد المشاهد</label>
+<select id="count">
+<option value="5">5 مشاهد</option>
+<option value="10" selected>10 مشاهد</option>
+<option value="15">15 مشهداً</option>
+</select>
+<button onclick="createStory()">🚀 إنشاء المشاهد</button>
+</div>
+
+<div class="panel">
+<h2>🎥 مشاهد قصتك</h2>
+<div id="output">ستظهر مشاهدك هنا...</div>
+<button onclick="downloadStory()">📥 تحميل القصة</button>
+</div>
+
+<script>
+let scenes=[];
+
+function createStory(){
+const idea=document.getElementById("idea").value.trim();
+const hero=document.getElementById("hero").value.trim()||"البطل";
+const count=Number(document.getElementById("count").value);
+
+if(!idea){
+alert("اكتب فكرة القصة أولاً");
+return;
+}
+
+const stages=[
+"البداية: نتعرف على البطل وحياته.",
+"حدث مفاجئ: يقع شيء غير متوقع.",
+"الغموض: يحاول البطل فهم ما يحدث.",
+"البحث: يبدأ البطل رحلة البحث عن الحقيقة.",
+"العقبة: يواجه مشكلة جديدة.",
+"المفاجأة: يكتشف معلومة لم يكن يتوقعها.",
+"التحدي: يحاول إيجاد الحل.",
+"التصعيد: تصبح الأحداث أكثر إثارة.",
+"الذروة: يصل البطل إلى اللحظة الحاسمة.",
+"النهاية: تنتهي القصة مع ترك باب مفتوح للمغامرة القادمة."
+];
+
+scenes=[];
+for(let i=0;i<count;i++){
+scenes.push("المشهد "+(i+1)+"\n"+stages[i%10]+"\nالبطل: "+hero+"\nفكرة القصة: "+idea);
+}
+
+document.getElementById("output").innerHTML=
+scenes.map((s,i)=>`<div class="scene"><h3>🎬 المشهد ${i+1}</h3><p>${s.replace(/\n/g,"<br>")}</p></div>`).join("");
+}
+
+function downloadStory(){
+if(!scenes.length){
+alert("أنشئ القصة أولاً");
+return;
+}
+const blob=new Blob([scenes.join("\n\n")],{type:"text/plain;charset=utf-8"});
+const a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="Stickman-Story.txt";
+a.click();
+URL.revokeObjectURL(a.href);
+}
+</script>
+</body>
+</html>
